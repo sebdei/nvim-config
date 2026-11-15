@@ -85,12 +85,18 @@ return {
 					vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = desc })
 				end
 
+				set_keymap("gra", fzf.lsp_code_actions, "[G]oto [A]ction")
 				set_keymap("grr", fzf.lsp_references, "[G]oto [R]eferences")
 				set_keymap("gri", fzf.lsp_implementations, "[G]oto [I]mplementation")
 				set_keymap("grd", fzf.lsp_definitions, "[G]oto [D]efinition")
 				set_keymap("grs", fzf.lsp_document_symbols, "Document [S]ymbols")
-				set_keymap("grw", fzf.lsp_workspace_symbols, "[W]orkspace Symbols")
+				set_keymap("grw", fzf.lsp_live_workspace_symbols, "[W]orkspace Symbols")
 				set_keymap("grt", fzf.lsp_typedefs, "[G]oto [T]ype Definition")
+
+				-- Hierarchies: call hierarchy is two-directional, so grc takes a sub-command
+				set_keymap("grci", fzf.lsp_incoming_calls, "Call Hierarchy (I)ncoming: who calls me")
+				set_keymap("grco", fzf.lsp_outgoing_calls, "Call Hierarchy (O)utgoing: what I call")
+				set_keymap("grct", vim.lsp.buf.typehierarchy, "Type [H]ierarchy (supertypes)")
 			end,
 		})
 	end,

@@ -41,7 +41,8 @@ return {
 					vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = desc })
 				end
 
-				set_keymap("gra", vim.lsp.buf.code_action, "[A]ction")
+				-- sic! code actiosn are now defined in fzf
+				-- set_keymap("gra", vim.lsp.buf.code_action, "[A]ction")
 				set_keymap("grv", vim.lsp.buf.declaration, "[G]oto [V]ariable")
 				set_keymap("grh", vim.lsp.buf.hover, "[H]over")
 				set_keymap("gru", vim.lsp.buf.signature_help, "Signat[u]re Help")

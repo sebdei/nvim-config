@@ -1,3 +1,6 @@
+-- opencode.nvim: integration with the OpenCode v2 CLI.
+-- `main` (default branch) supports OpenCode v2; tagged releases are v1-only.
+-- Config is passed via `vim.g.opencode_opts` (optional, defaults are fine).
 return {
 	"nickjvandyke/opencode.nvim",
 	enabled = true,
@@ -6,7 +9,7 @@ return {
 		{
 			"<leader>cl",
 			function()
-				return require("opencode").operator("@this ") .. "_"
+				return require("opencode").operator("@this") .. "_"
 			end,
 			mode = "n",
 			expr = true,
@@ -15,7 +18,7 @@ return {
 		{
 			"<leader>cn",
 			function()
-				vim.cmd("vsplit term://opencode --port")
+				vim.cmd("vsplit term://opencode")
 			end,
 			desc = "OpenCode [n]ew terminal",
 		},
@@ -28,7 +31,7 @@ return {
 		{
 			"<leader>cr",
 			function()
-				return require("opencode").operator("@this ")
+				return require("opencode").operator("@this")
 			end,
 			mode = { "n", "x" },
 			expr = true,
@@ -36,29 +39,15 @@ return {
 		},
 		{
 			"<leader>cs",
-			'<Cmd>lua vim.env.OPENCODE_ENABLE_EXA = "1"; require("opencode").ask("")<CR>',
+			'<Cmd>lua require("opencode").ask("")<CR>',
 			mode = { "n", "x" },
-			desc = "OpenCode web [s]earch enabled",
+			desc = "Ask OpenCode",
 		},
 		{
 			"<leader>cx",
 			'<Cmd>lua require("opencode").select()<CR>',
 			mode = { "n", "x" },
 			desc = "Select OpenCode",
-		},
-		{
-			"<S-Down>",
-			function()
-				require("opencode").command("session.half.page.down")
-			end,
-			desc = "Scroll OpenCode down",
-		},
-		{
-			"<S-Up>",
-			function()
-				require("opencode").command("session.half.page.up")
-			end,
-			desc = "Scroll OpenCode up",
 		},
 	},
 }
