@@ -73,6 +73,10 @@ return {
 	config = function()
 		local fzf = require("fzf-lua")
 
+		fzf.setup({
+			defaults = { formatter = "path.filename_first" },
+		})
+
 		vim.api.nvim_create_autocmd("LspAttach", {
 			group = vim.api.nvim_create_augroup("fzf-lua-lsp-attach", { clear = true }),
 			callback = function(event)
