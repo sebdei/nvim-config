@@ -85,18 +85,17 @@ return {
 					vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = desc })
 				end
 
-				set_keymap("gra", fzf.lsp_code_actions, "[G]oto [A]ction")
-				set_keymap("grr", fzf.lsp_references, "[G]oto [R]eferences")
-				set_keymap("gri", fzf.lsp_implementations, "[G]oto [I]mplementation")
-				set_keymap("grd", fzf.lsp_definitions, "[G]oto [D]efinition")
-				set_keymap("grs", fzf.lsp_document_symbols, "Document [S]ymbols")
-				set_keymap("grw", fzf.lsp_live_workspace_symbols, "[W]orkspace Symbols")
-				set_keymap("grt", fzf.lsp_typedefs, "[G]oto [T]ype Definition")
+				set_keymap("gr", fzf.lsp_references, "Goto [R]eferences")
+				set_keymap("gI", fzf.lsp_implementations, "Goto [I]mplementation")
+				set_keymap("gd", fzf.lsp_definitions, "Goto [D]efinition")
+				set_keymap("gO", fzf.lsp_document_symbols, "Document [O]symbols")
+				set_keymap("gW", fzf.lsp_live_workspace_symbols, "[W]orkspace Symbols")
+				set_keymap("gy", fzf.lsp_typedefs, "Goto t[y]pe Definition")
 
-				-- Hierarchies: call hierarchy is two-directional, so grc takes a sub-command
-				set_keymap("grci", fzf.lsp_incoming_calls, "Call Hierarchy (I)ncoming: who calls me")
-				set_keymap("grco", fzf.lsp_outgoing_calls, "Call Hierarchy (O)utgoing: what I call")
-				set_keymap("grct", vim.lsp.buf.typehierarchy, "Type [H]ierarchy (supertypes)")
+				-- Hierarchies: call hierarchy is two-directional
+				set_keymap("gai", fzf.lsp_incoming_calls, "C[a]lls (I)ncoming")
+				set_keymap("gao", fzf.lsp_outgoing_calls, "C[a]lls (O)utgoing")
+				set_keymap("gY", vim.lsp.buf.typehierarchy, "Type [Y]ierarchy (supertypes)")
 			end,
 		})
 	end,

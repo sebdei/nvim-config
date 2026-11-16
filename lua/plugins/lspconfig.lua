@@ -41,20 +41,17 @@ return {
 					vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = desc })
 				end
 
-				-- sic! code actiosn are now defined in fzf
-				-- set_keymap("gra", vim.lsp.buf.code_action, "[A]ction")
-				set_keymap("grv", vim.lsp.buf.declaration, "[G]oto [V]ariable")
-				set_keymap("grh", vim.lsp.buf.hover, "[H]over")
-				set_keymap("gru", vim.lsp.buf.signature_help, "Signat[u]re Help")
-				set_keymap("grn", vim.lsp.buf.rename, "Re[n]ame")
+				-- sic! code actions are now defined as <leader>ca below
+				set_keymap("gD", vim.lsp.buf.declaration, "Goto [D]eclaration")
+				set_keymap("K", vim.lsp.buf.hover, "[H]over")
+				set_keymap("<C-k>", vim.lsp.buf.signature_help, "Signat[u]re Help")
+				set_keymap("<leader>rn", vim.lsp.buf.rename, "Re[n]ame")
+				set_keymap("<leader>ca", vim.lsp.buf.code_action, "Code [A]ctions", { "n", "x" })
 
-				-- sic! The following keymaps are defined in fzf-lua
-				-- set_keymap("grd", vim.lsp.buf.definition, "[G]oto [D]efinition")
-				-- set_keymap("gri", vim.lsp.buf.implementation, "[G]oto [I]mplementation")
-				-- set_keymap("grr", vim.lsp.buf.references, "References")
-				-- set_keymap("grs", vim.lsp.buf.document_symbol, "Document [S]ymbols")
-				-- set_keymap("grt", vim.lsp.buf.type_definition, "[T]ype Definition")
-				-- set_keymap("grw", vim.lsp.buf.workspace_symbol, "[W]orkspace Symbols")
+				-- sic! The following goto keymaps are defined in fzf-lua:
+				--   gd/gI/gr/gy (definitions/implementations/references/type)
+				--   gO/gW (document/workspace symbols)
+				--   gai/gao/gY (incoming/outgoing calls, type hierarchy)
 
 				-- The following two autocommands are used to highlight references of the
 				-- word under your cursor when your cursor rests there for a little while.
