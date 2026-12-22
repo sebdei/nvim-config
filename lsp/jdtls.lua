@@ -6,6 +6,25 @@ local function get_jdtls_workspace_dir()
 	return get_jdtls_cache_dir() .. "/workspace"
 end
 
+-- java-debug-adapter (installed via mason) is an extension of jdtls that provides
+-- the DAP server for nvim-dap. It is loaded into jdtls as a bundle.
+local function get_java_debug_bundles()
+	local jars = vim.fn.glob(
+		vim.fn.stdpath("data") .. "/mason/packages/java-debug-adapter/extension/server/com.microsoft.java.debug.plugin-*.jar",
+		true
+	)
+	if jars ~= "" then
+		return vim.split(jars, "\n")
+	end
+	return {}
+end
+
+-- Eclipse formatter profile exported from the project's IntelliJ code style
+-- (IntelliJ: Settings > Editor > Code Style > Java > Export > Eclipse XML Profile).
+-- Used when present in the project, otherwise jdtls keeps its Eclipse default.
+local formatter_file = ".idea/codeStyles/eclipse-formatter.xml"
+local formatter_profile = "Project"
+
 local function get_jdtls_jvm_args()
 	local env = os.getenv("JDTLS_JVM_ARGS")
 	local args = {}
@@ -78,9 +97,25 @@ return {
 			detached = config.detached,
 		})
 	end,
+	-- Point jdtls at the project's formatter profile. Mutates config.settings in
+	-- place: the client holds the same table and sends it after "initialize".
+	before_init = function(_, config)
+		if not config.root_dir then
+			return
+		end
+		local path = config.root_dir .. "/" .. formatter_file
+		if vim.uv.fs_stat(path) then
+			config.settings.java.format = {
+				enabled = true,
+				settings = { url = path, profile = formatter_profile },
+			}
+		end
+	end,
 	filetypes = { "java" },
 	root_markers = { root_markers1, root_markers2 },
-	init_options = {},
+	init_options = {
+		bundles = get_java_debug_bundles(),
+	},
 	settings = {
 		java = {
 			-- Kernpunkt: jdtls indexiert, baut aber nicht nach target/
@@ -97,6 +132,10 @@ return {
 			},
 			references = {
 				includeDecompiledSources = true,
+			},
+			-- Import order as in the IntelliJ code style: static, java/javax, rest
+			completion = {
+				importOrder = { "#", "java", "javax", "" },
 			},
 			implementationsCodeLens = { enabled = false },
 			referencesCodeLens = { enabled = false },

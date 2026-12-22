@@ -1,3 +1,10 @@
+-- The "*" trimmers count as formatters for every filetype, so "fallback" would never
+-- reach the LSP. Run the LSP after trimming unless the filetype has its own formatter.
+local function lsp_format_for(bufnr)
+	local has_own_formatter = require("conform").formatters_by_ft[vim.bo[bufnr].filetype] ~= nil
+	return has_own_formatter and "fallback" or "last"
+end
+
 return {
 	"stevearc/conform.nvim",
 	event = { "BufWritePre" },
@@ -6,7 +13,7 @@ return {
 		{
 			"<leader>cf",
 			function()
-				require("conform").format({ async = true, lsp_format = "fallback" })
+				require("conform").format({ async = true, lsp_format = lsp_format_for(0) })
 			end,
 			mode = "",
 			desc = "Code [F]ormat buffer",
@@ -23,8 +30,8 @@ return {
 				return nil
 			else
 				return {
-					timeout_ms = 500,
-					lsp_format = "fallback",
+					timeout_ms = 1500,
+					lsp_format = lsp_format_for(bufnr),
 				}
 			end
 		end,

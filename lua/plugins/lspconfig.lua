@@ -41,17 +41,35 @@ return {
 					vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = desc })
 				end
 
-				-- sic! code actions are now defined as <leader>ca below
-				set_keymap("gD", vim.lsp.buf.declaration, "Goto [D]eclaration")
-				set_keymap("K", vim.lsp.buf.hover, "[H]over")
-				set_keymap("<C-k>", vim.lsp.buf.signature_help, "Signat[u]re Help")
-				set_keymap("<leader>rn", vim.lsp.buf.rename, "Re[n]ame")
-				set_keymap("<leader>ca", vim.lsp.buf.code_action, "Code [A]ctions", { "n", "x" })
+				-- Lists open in fzf-lua (loaded lazily on first use)
+				local fzf = function(picker)
+					return function()
+						require("fzf-lua")[picker]()
+					end
+				end
 
-				-- sic! The following goto keymaps are defined in fzf-lua:
-				--   gd/gI/gr/gy (definitions/implementations/references/type)
-				--   gO/gW (document/workspace symbols)
-				--   gai/gao/gY (incoming/outgoing calls, type hierarchy)
+				-- Neovim defaults (:help lsp-defaults), routed through fzf pickers
+				set_keymap("grr", fzf("lsp_references"), "[R]eferences")
+				set_keymap("gri", fzf("lsp_implementations"), "[I]mplementations")
+				set_keymap("grt", fzf("lsp_typedefs"), "[T]ype Definitions")
+				set_keymap("gra", fzf("lsp_code_actions"), "Code [A]ctions", { "n", "x" })
+				set_keymap("gO", fzf("lsp_document_symbols"), "Document Symbols")
+				-- Neovim defaults kept as-is (no list to pick from):
+				--   grn rename, grx codelens, K hover, <C-s> signature help (insert),
+				--   [d ]d <C-w>d diagnostics, <C-]> definition (tagfunc)
+
+				-- kickstart.nvim extensions of the gr* scheme
+				set_keymap("grd", fzf("lsp_definitions"), "[D]efinitions")
+				set_keymap("grD", fzf("lsp_declarations"), "[D]eclarations")
+				set_keymap("gW", fzf("lsp_live_workspace_symbols"), "[W]orkspace Symbols")
+
+				-- Classic Vim / LazyVim keys
+				set_keymap("gd", fzf("lsp_definitions"), "Goto [D]efinition")
+				set_keymap("gD", fzf("lsp_declarations"), "Goto [D]eclaration")
+				set_keymap("gK", vim.lsp.buf.signature_help, "Signature Help")
+				set_keymap("gai", fzf("lsp_incoming_calls"), "C[a]lls [I]ncoming")
+				set_keymap("gao", fzf("lsp_outgoing_calls"), "C[a]lls [O]utgoing")
+				set_keymap("gY", fzf("lsp_type_super"), "T[y]pe Hierarchy (supertypes)")
 
 				-- The following two autocommands are used to highlight references of the
 				-- word under your cursor when your cursor rests there for a little while.

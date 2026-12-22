@@ -71,32 +71,8 @@ return {
 		},
 	},
 	config = function()
-		local fzf = require("fzf-lua")
-
-		fzf.setup({
+		require("fzf-lua").setup({
 			defaults = { formatter = "path.filename_first" },
-		})
-
-		vim.api.nvim_create_autocmd("LspAttach", {
-			group = vim.api.nvim_create_augroup("fzf-lua-lsp-attach", { clear = true }),
-			callback = function(event)
-				local set_keymap = function(keys, func, desc, mode)
-					mode = mode or "n"
-					vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = desc })
-				end
-
-				set_keymap("gr", fzf.lsp_references, "Goto [R]eferences")
-				set_keymap("gI", fzf.lsp_implementations, "Goto [I]mplementation")
-				set_keymap("gd", fzf.lsp_definitions, "Goto [D]efinition")
-				set_keymap("gO", fzf.lsp_document_symbols, "Document [O]symbols")
-				set_keymap("gW", fzf.lsp_live_workspace_symbols, "[W]orkspace Symbols")
-				set_keymap("gy", fzf.lsp_typedefs, "Goto t[y]pe Definition")
-
-				-- Hierarchies: call hierarchy is two-directional
-				set_keymap("gai", fzf.lsp_incoming_calls, "C[a]lls (I)ncoming")
-				set_keymap("gao", fzf.lsp_outgoing_calls, "C[a]lls (O)utgoing")
-				set_keymap("gY", vim.lsp.buf.typehierarchy, "Type [Y]ierarchy (supertypes)")
-			end,
 		})
 	end,
 }

@@ -15,6 +15,9 @@ vim.schedule(function()
 	vim.o.clipboard = "unnamedplus"
 end)
 
+vim.o.tabstop = 4
+vim.o.shiftwidth = 0 -- shiftwidth of 0 means that the tabstop is used instead.
+
 -- Enable break indent
 vim.o.breakindent = true
 
