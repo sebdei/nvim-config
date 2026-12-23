@@ -6,17 +6,26 @@ local function get_jdtls_workspace_dir()
 	return get_jdtls_cache_dir() .. "/workspace"
 end
 
--- java-debug-adapter (installed via mason) is an extension of jdtls that provides
--- the DAP server for nvim-dap. It is loaded into jdtls as a bundle.
-local function get_java_debug_bundles()
-	local jars = vim.fn.glob(
-		vim.fn.stdpath("data") .. "/mason/packages/java-debug-adapter/extension/server/com.microsoft.java.debug.plugin-*.jar",
+-- java-debug-adapter and java-test (installed via mason) are extensions of jdtls.
+-- They are loaded as bundles and provide debugging and JUnit tests for nvim-dap.
+local function get_java_bundles()
+	local packages = vim.fn.stdpath("data") .. "/mason/packages"
+	local bundles = vim.fn.glob(
+		packages .. "/java-debug-adapter/extension/server/com.microsoft.java.debug.plugin-*.jar",
+		true,
 		true
 	)
-	if jars ~= "" then
-		return vim.split(jars, "\n")
+	-- Not OSGi bundles, jdtls must not load them
+	local excluded = {
+		["com.microsoft.java.test.runner-jar-with-dependencies.jar"] = true,
+		["jacocoagent.jar"] = true,
+	}
+	for _, jar in ipairs(vim.fn.glob(packages .. "/java-test/extension/server/*.jar", true, true)) do
+		if not excluded[vim.fs.basename(jar)] then
+			table.insert(bundles, jar)
+		end
 	end
-	return {}
+	return bundles
 end
 
 -- Eclipse formatter profile exported from the project's IntelliJ code style
@@ -114,7 +123,9 @@ return {
 	filetypes = { "java" },
 	root_markers = { root_markers1, root_markers2 },
 	init_options = {
-		bundles = get_java_debug_bundles(),
+		bundles = get_java_bundles(),
+		-- lets jdtls serve library classes as jdt:// buffers (nvim-jdtls)
+		extendedClientCapabilities = require("jdtls.capabilities"),
 	},
 	settings = {
 		java = {

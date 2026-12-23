@@ -6,34 +6,12 @@ return {
 		dependencies = {
 			"nvim-neotest/nvim-nio", -- async support, required by nvim-dap-ui
 			"rcarriga/nvim-dap-ui",
-			{
-				"williamboman/mason.nvim",
-				opts = { ensure_installed = { "java-debug-adapter", "java-test" } },
-			},
 		},
 		config = function()
 			local dap = require("dap")
 
-			-- Java has no standalone DAP server: the adapter is an extension of jdtls
-			-- (java-debug). We ask jdtls to start a debug session; it answers with the
-			-- port of the java-debug adapter, which in turn connects to the JDWP port
-			-- given in the attach configuration below. This needs the
-			-- java-debug-adapter bundle on jdtls (see lsp/jdtls.lua).
-			dap.adapters.java = function(callback)
-				vim.lsp.buf_request(0, "workspace/executeCommand", {
-					command = "vscode.java.startDebugSession",
-					arguments = {},
-				}, function(err, result)
-					if err then
-						vim.notify("Java debug session failed: " .. vim.inspect(err), vim.log.levels.ERROR)
-						return
-					end
-					if type(result) == "table" then
-						result = result[1] -- some servers wrap the result
-					end
-					callback({ type = "server", host = "127.0.0.1", port = result })
-				end)
-			end
+			-- The java adapter is registered by nvim-jdtls once jdtls attaches. It needs
+			-- the java-debug-adapter bundle (see after/lsp/jdtls.lua).
 
 			-- LoyJoy scripts/dev.sh starts the Quarkus backends in dev mode with a
 			-- debug agent per app (-Ddebug). These are the JDWP ports to attach to:
